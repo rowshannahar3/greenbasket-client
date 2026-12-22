@@ -5,12 +5,12 @@ import { useSearchParams } from 'next/navigation';
 import toast from 'react-hot-toast';
 import { api, Reveal } from '../../components/ui';
 function Form() {
-  const isNew = !!useSearchParams().get('new'), [busy, setBusy] = useState(false);
+  const params = useSearchParams(), isNew = !!params.get('new'), next = params.get('next'), [busy, setBusy] = useState(false);
   async function submit(e) {
     e.preventDefault(); setBusy(true);
     try {
       await api(isNew ? '/auth/register' : '/auth/login', Object.fromEntries(new FormData(e.target)));
-      location.href = isNew ? '/auth' : '/shop';
+      location.href = isNew ? '/auth' : /^\/(?![\/\\])/.test(next || '') ? next : '/shop';
     } catch (err) { toast.error(err.message); setBusy(false); }
   }
   return (<Reveal className="wrap max-w-md pt-12"><h2>{isNew ? 'Create your account' : 'Log in'}</h2>
