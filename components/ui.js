@@ -44,6 +44,7 @@ export function Shell({ children }) {
     <header className="sticky top-0 z-20 bg-leaf text-cream"><nav className="wrap flex flex-wrap items-center gap-4 py-2">
       <Link href="/" className="mr-auto flex items-center gap-2 font-display text-xl font-extrabold"><span className="size-12 overflow-hidden"><img src="/logo.png" alt="" className="size-full scale-200" /></span>GreenBasket</Link>
       <Link href="/">Home</Link><Link href="/shop">Shop</Link>
+      {user?.role === 'user' && <Link href="/orders">My orders</Link>}
       {user ? <button onClick={async () => { await api('/auth/logout', {}); location.href = '/'; }}>Log out</button> : <><Link href="/auth">Log in</Link><Link href="/auth?new=1">Register</Link></>}
       <Link href="/cart"><motion.span key={count} initial={{ scale: 1.4 }} animate={{ scale: 1 }} className="inline-block rounded-full bg-mango px-3 py-1 text-ink">Cart {count}</motion.span></Link>
     </nav></header>
