@@ -45,7 +45,7 @@ export function Shell({ children }) {
       <Link href="/" className="mr-auto flex items-center gap-2 font-display text-xl font-extrabold"><span className="size-12 overflow-hidden"><img src="/logo.png" alt="" className="size-full scale-200" /></span>GreenBasket</Link>
       <Link href="/">Home</Link><Link href="/shop">Shop</Link>
       {user ? <button onClick={async () => { await api('/auth/logout', {}); location.href = '/'; }}>Log out</button> : <><Link href="/auth">Log in</Link><Link href="/auth?new=1">Register</Link></>}
-      <motion.span key={count} initial={{ scale: 1.4 }} animate={{ scale: 1 }} className="rounded-full bg-mango px-3 py-1 text-ink">Cart {count}</motion.span>
+      <Link href="/cart"><motion.span key={count} initial={{ scale: 1.4 }} animate={{ scale: 1 }} className="inline-block rounded-full bg-mango px-3 py-1 text-ink">Cart {count}</motion.span></Link>
     </nav></header>
     <main>{children}</main>
     <motion.footer initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} className="mt-20 bg-leaf py-12 text-cream"><div className="wrap flex flex-wrap justify-between gap-4"><p className="font-display text-2xl">GreenBasket</p><p>Fresh groceries from local stores, delivered to your door.</p></div></motion.footer>
