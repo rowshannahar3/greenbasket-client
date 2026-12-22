@@ -4,21 +4,25 @@ import { useEffect, useState } from 'react';
 import { motion, MotionConfig } from 'motion/react';
 import toast, { Toaster } from 'react-hot-toast';
 
-export async function api(path, body) {
-  const r = await fetch('/api' + path, { method: body ? 'POST' : 'GET', headers: { 'Content-Type': 'application/json' }, body: body && JSON.stringify(body) });
+export async function api(path, body, method = body ? 'POST' : 'GET') {
+  const r = await fetch('/api' + path, { method, headers: { 'Content-Type': 'application/json' }, body: body && JSON.stringify(body) });
   const data = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(data.message || 'Request failed');
+  if (!r.ok) throw Object.assign(new Error(data.message || 'Request failed'), { status: r.status });
   return data;
 }
 export const Reveal = ({ children, className, x = 0, y = 32 }) => (
   <motion.section className={className} initial={{ opacity: 0, x, y }} whileInView={{ opacity: 1, x: 0, y: 0 }} viewport={{ once: true, amount: 0.15 }} transition={{ duration: 0.6 }}>{children}</motion.section>);
 
-const readCart = () => JSON.parse(localStorage.getItem('cart') || '{}');
-export function addToCart(id) {
+export const toLogin = () => { location.href = '/auth?next=' + encodeURIComponent(location.pathname); };
+export const readCart = () => JSON.parse(localStorage.getItem('cart') || '{}');
+export function setQty(id, qty) {
   const cart = readCart();
-  cart[id] = (cart[id] || 0) + 1;
+  if (qty > 0) cart[id] = qty; else delete cart[id];
   localStorage.setItem('cart', JSON.stringify(cart));
   dispatchEvent(new Event('cart'));
+}
+export function addToCart(id) {
+  setQty(id, (readCart()[id] || 0) + 1);
   toast.success('Added to cart');
 }
 export function Shell({ children }) {
