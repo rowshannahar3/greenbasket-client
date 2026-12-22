@@ -1,0 +1,70 @@
+'use client';
+import Link from 'next/link';
+import { useEffect, useState } from 'react';
+import { motion, MotionConfig } from 'motion/react';
+import toast, { Toaster } from 'react-hot-toast';
+
+export async function api(path, body) {
+  const r = await fetch('/api' + path, { method: body ? 'POST' : 'GET', headers: { 'Content-Type': 'application/json' }, body: body && JSON.stringify(body) });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.message || 'Request failed');
+  return data;
+}
+export const Reveal = ({ children, className, x = 0, y = 32 }) => (
+  <motion.section className={className} initial={{ opacity: 0, x, y }} whileInView={{ opacity: 1, x: 0, y: 0 }} viewport={{ once: true, amount: 0.15 }} transition={{ duration: 0.6 }}>{children}</motion.section>);
+
+const readCart = () => JSON.parse(localStorage.getItem('cart') || '{}');
+export function addToCart(id) {
+  const cart = readCart();
+  cart[id] = (cart[id] || 0) + 1;
+  localStorage.setItem('cart', JSON.stringify(cart));
+  dispatchEvent(new Event('cart'));
+  toast.success('Added to cart');
+}
+export function Shell({ children }) {
+  const [user, setUser] = useState(null), [count, setCount] = useState(0), [chat, setChat] = useState(false), [msgs, setMsgs] = useState([]), [busy, setBusy] = useState(false);
+  useEffect(() => {
+    api('/auth/me').then(setUser).catch(() => {});
+    const sync = () => setCount(Object.values(readCart()).reduce((a, b) => a + b, 0));
+    sync(); addEventListener('cart', sync); return () => removeEventListener('cart', sync);
+  }, []);
+  async function ask(e) {
+    e.preventDefault();
+    const text = e.target.q.value.trim(); if (!text) return;
+    e.target.reset(); setMsgs((m) => [...m, { text, me: true }]); setBusy(true);
+    try { const { reply } = await api('/ai', { message: text }); setMsgs((m) => [...m, { text: reply }]); }
+    catch (err) { toast.error(err.message); }
+    setBusy(false);
+  }
+  return (<MotionConfig reducedMotion="user"><Toaster />
+    <header className="sticky top-0 z-20 bg-leaf text-cream"><nav className="wrap flex flex-wrap items-center gap-4 py-2">
+      <Link href="/" className="mr-auto flex items-center gap-2 font-display text-xl font-extrabold"><span className="size-12 overflow-hidden"><img src="/logo.png" alt="" className="size-full scale-200" /></span>GreenBasket</Link>
+      <Link href="/">Home</Link><Link href="/shop">Shop</Link>
+      {user ? <button onClick={async () => { await api('/auth/logout', {}); location.href = '/'; }}>Log out</button> : <><Link href="/auth">Log in</Link><Link href="/auth?new=1">Register</Link></>}
+      <motion.span key={count} initial={{ scale: 1.4 }} animate={{ scale: 1 }} className="rounded-full bg-mango px-3 py-1 text-ink">Cart {count}</motion.span>
+    </nav></header>
+    <main>{children}</main>
+    <motion.footer initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} className="mt-20 bg-leaf py-12 text-cream"><div className="wrap flex flex-wrap justify-between gap-4"><p className="font-display text-2xl">GreenBasket</p><p>Fresh groceries from local stores, delivered to your door.</p></div></motion.footer>
+    <div className="fixed bottom-4 right-4 z-30 text-right">
+      {chat && <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-2 w-80 max-w-[90vw] rounded-2xl border border-leaf/20 bg-white p-3 text-left shadow-xl">
+        <div className="h-64 space-y-2 overflow-y-auto">{!msgs.length && <p>Log in, then ask for a weekly list or what to cook tonight.</p>}{msgs.map((m, i) => <p key={i} className={`whitespace-pre-wrap rounded-xl p-2 ${m.me ? 'bg-mint' : 'bg-cream'}`}>{m.text}</p>)}{busy && <p className="animate-pulse">Thinking…</p>}</div>
+        <form onSubmit={ask} className="mt-2 flex gap-2"><input name="q" className="field" aria-label="Your question" /><button className="btn" disabled={busy}>Ask</button></form>
+      </motion.div>}
+      <button className="btn shadow-lg" onClick={() => setChat(!chat)}>{chat ? 'Close' : 'Ask the assistant'}</button>
+    </div>
+  </MotionConfig>);
+}
+export function Products({ query = '', onData }) {
+  const [data, setData] = useState(null), [error, setError] = useState('');
+  useEffect(() => { let live = true; setData(null); setError(''); api('/products?' + query).then((d) => { if (live) { setData(d); onData?.(d); } }).catch((e) => live && setError(e.message)); return () => { live = false; }; }, [query]);
+  if (error) return <p role="alert">Couldn’t load products: {error}</p>;
+  if (!data) return <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{[1,2,3,4].map((i) => <div key={i} className="h-72 animate-pulse rounded-3xl bg-mint" />)}</div>;
+  if (!data.items.length) return <p>No products found. Try another search or category.</p>;
+  return <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{data.items.map((p, i) => (
+    <motion.article key={p._id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }} whileHover={{ y: -6 }} className="flex flex-col rounded-3xl bg-white p-4">
+      <div className="grid aspect-square place-items-center overflow-hidden rounded-2xl bg-mint">{p.image ? <img src={p.image} alt={p.name} className="size-full object-cover" /> : <span className="font-display text-5xl text-leaf">{p.name[0]}</span>}</div>
+      <h3 className="mt-3 text-xl">{p.name}</h3><p className="text-sm">{p.category}, {p.unit}. Sold by {p.store?.name}</p>
+      <p className="my-2 font-semibold">৳{p.discountPrice || p.price} {p.discountPrice > 0 && <><s className="opacity-50">৳{p.price}</s> <span className="rounded bg-mango px-1 text-sm">{Math.round(100 - p.discountPrice / p.price * 100)}% off</span></>}</p>
+      <button className="btn mt-auto" disabled={!p.stock} onClick={() => addToCart(p._id)}>{p.stock ? 'Add to cart' : 'Out of stock'}</button>
+    </motion.article>))}</div>;
+}
