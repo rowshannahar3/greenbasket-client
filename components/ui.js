@@ -54,7 +54,7 @@ export function Shell({ children }) {
     <main>{children}</main>
     <motion.footer initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="mt-28 rounded-t-[3rem] bg-leaf pb-28 pt-16 text-cream">
       <div className="wrap grid gap-10 md:grid-cols-[2fr_1fr_1fr]">
-        <div><p className="font-display text-3xl font-extrabold">GreenBasket</p><p className="mt-3 max-w-sm opacity-70">Fresh groceries from local stores, delivered to your door.</p></div>
+        <div><p className="font-display text-3xl font-extrabold">GreenBasket</p><p className="mt-3 max-w-sm opacity-70">Fresh groceries from local stores, delivered to your door.</p><p className="mt-3 text-xs opacity-60">Student demo project. Store names are examples and do not imply any affiliation.</p></div>
         <div className="flex flex-col gap-2"><b className="text-mango">Explore</b><Link href="/">Home</Link><Link href="/shop">Shop</Link><Link href="/cart">Cart</Link></div>
         <div className="flex flex-col gap-2"><b className="text-mango">Account</b><Link href="/auth">Log in</Link><Link href="/auth?new=1">Register</Link><Link href="/orders">My orders</Link></div>
       </div>
