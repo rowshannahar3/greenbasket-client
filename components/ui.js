@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { motion, MotionConfig } from 'motion/react';
 import toast, { Toaster } from 'react-hot-toast';
+import Art from './art';
 
 export async function api(path, body, method = body ? 'POST' : 'GET') {
   const r = await fetch('/api' + path, { method, headers: { 'Content-Type': 'application/json' }, body: body && JSON.stringify(body) });
@@ -32,6 +33,7 @@ export function Shell({ children }) {
     const sync = () => setCount(Object.values(readCart()).reduce((a, b) => a + b, 0));
     sync(); addEventListener('cart', sync); return () => removeEventListener('cart', sync);
   }, []);
+  useEffect(() => { const open = () => setChat(true); addEventListener('open-chat', open); return () => removeEventListener('open-chat', open); }, []);
   async function ask(e) {
     e.preventDefault();
     const text = e.target.q.value.trim(); if (!text) return;
@@ -49,7 +51,14 @@ export function Shell({ children }) {
       <Link href="/cart"><motion.span key={count} initial={{ scale: 1.4 }} animate={{ scale: 1 }} className="inline-block rounded-full bg-mango px-3 py-1 text-ink">Cart {count}</motion.span></Link>
     </nav></header>
     <main>{children}</main>
-    <motion.footer initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} className="mt-20 bg-leaf py-12 text-cream"><div className="wrap flex flex-wrap justify-between gap-4"><p className="font-display text-2xl">GreenBasket</p><p>Fresh groceries from local stores, delivered to your door.</p></div></motion.footer>
+    <motion.footer initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="mt-28 rounded-t-[3rem] bg-leaf pb-28 pt-16 text-cream">
+      <div className="wrap grid gap-10 md:grid-cols-[2fr_1fr_1fr]">
+        <div><p className="font-display text-3xl font-extrabold">GreenBasket</p><p className="mt-3 max-w-sm opacity-70">Fresh groceries from local stores, delivered to your door.</p></div>
+        <div className="flex flex-col gap-2"><b className="text-mango">Explore</b><Link href="/">Home</Link><Link href="/shop">Shop</Link><Link href="/cart">Cart</Link></div>
+        <div className="flex flex-col gap-2"><b className="text-mango">Account</b><Link href="/auth">Log in</Link><Link href="/auth?new=1">Register</Link><Link href="/orders">My orders</Link></div>
+      </div>
+      <p aria-hidden className="wrap mt-12 select-none border-t border-cream/15 pt-6 font-display text-[13vw] font-extrabold leading-none text-cream/10 md:text-9xl">GreenBasket</p>
+    </motion.footer>
     <div className="fixed bottom-4 right-4 z-30 text-right">
       {chat && <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-2 w-80 max-w-[90vw] rounded-2xl border border-leaf/20 bg-white p-3 text-left shadow-xl">
         <div className="h-64 space-y-2 overflow-y-auto">{!msgs.length && <p>Log in, then ask for a weekly list or what to cook tonight.</p>}{msgs.map((m, i) => <p key={i} className={`whitespace-pre-wrap rounded-xl p-2 ${m.me ? 'bg-mint' : 'bg-cream'}`}>{m.text}</p>)}{busy && <p className="animate-pulse">Thinking…</p>}</div>
@@ -66,8 +75,8 @@ export function Products({ query = '', onData }) {
   if (!data) return <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{[1,2,3,4].map((i) => <div key={i} className="h-72 animate-pulse rounded-3xl bg-mint" />)}</div>;
   if (!data.items.length) return <p>No products found. Try another search or category.</p>;
   return <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{data.items.map((p, i) => (
-    <motion.article key={p._id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }} whileHover={{ y: -6 }} className="flex flex-col rounded-3xl bg-white p-4">
-      <div className="grid aspect-square place-items-center overflow-hidden rounded-2xl bg-mint">{p.image ? <img src={p.image} alt={p.name} className="size-full object-cover" /> : <span className="font-display text-5xl text-leaf">{p.name[0]}</span>}</div>
+    <motion.article key={p._id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }} whileHover={{ y: -6 }} className="group flex flex-col rounded-3xl bg-white p-4 shadow-sm ring-1 ring-leaf/5 transition-shadow hover:shadow-2xl hover:shadow-leaf/15">
+      <div className="aspect-square overflow-hidden rounded-2xl"><Art p={p} /></div>
       <h3 className="mt-3 text-xl">{p.name}</h3><p className="text-sm">{p.category}, {p.unit}. Sold by {p.store?.name}</p>
       <p className="my-2 font-semibold">৳{p.discountPrice || p.price} {p.discountPrice > 0 && <><s className="opacity-50">৳{p.price}</s> <span className="rounded bg-mango px-1 text-sm">{Math.round(100 - p.discountPrice / p.price * 100)}% off</span></>}</p>
       <Link href={'/product/' + p._id} className="mb-2 mt-auto text-center font-semibold underline">View details</Link>
