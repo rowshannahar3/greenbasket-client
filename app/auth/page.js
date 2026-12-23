@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { motion } from 'motion/react';
 import toast from 'react-hot-toast';
 import { api } from '../../components/ui';
+import ImageUpload from '../../components/upload';
 const rise = (i) => ({ initial: { opacity: 0, y: 18 }, animate: { opacity: 1, y: 0 }, transition: { delay: 0.1 + i * 0.07 } });
 function Field({ i, label, ...props }) {
   return <motion.label {...rise(i)} className="block text-sm font-semibold">{label}<input className="field mt-1 font-normal outline-none transition focus:border-leaf focus:ring-4 focus:ring-leaf/10" {...props} /></motion.label>;
@@ -28,7 +29,7 @@ function Form() {
     </aside>
     <div className="p-8 md:p-12"><h2 className="!mb-6">{isNew ? 'Create your account' : 'Log in'}</h2>
       <form onSubmit={submit} className="space-y-4">
-        {isNew && <><Field i={0} label="Name" name="name" required /><Field i={1} label="Photo URL (optional)" name="photo" type="url" /></>}
+        {isNew && <><Field i={0} label="Name" name="name" required /><ImageUpload type="profile" name="photo" label="Upload profile photo (optional)" onBusy={setBusy} /></>}
         <Field i={2} label="Email" name="email" type="email" required />
         <div><Field i={3} label="Password" name="password" type={show ? 'text' : 'password'} required value={pw} onChange={(e) => setPw(e.target.value)} {...(isNew && { pattern: '(?=.*[a-z])(?=.*[A-Z]).{6,}', title: '6+ characters with upper and lower case' })} />
           <button type="button" className="mt-2 rounded-full bg-mint px-3 py-1 text-xs font-semibold text-leaf transition hover:bg-leaf hover:text-cream" onClick={() => setShow(!show)}>{show ? 'Hide password' : 'Show password'}</button></div>
