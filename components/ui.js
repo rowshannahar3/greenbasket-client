@@ -79,7 +79,7 @@ export function Products({ query = '', onData }) {
       <div className="aspect-square overflow-hidden rounded-2xl"><Art p={p} /></div>
       <h3 className="mt-3 text-xl">{p.name}</h3><p className="text-sm">{p.category}, {p.unit}. Sold by {p.store?.name}</p>
       <p className="my-2 font-semibold">৳{p.discountPrice || p.price} {p.discountPrice > 0 && <><s className="opacity-50">৳{p.price}</s> <span className="rounded bg-mango px-1 text-sm">{Math.round(100 - p.discountPrice / p.price * 100)}% off</span></>}</p>
-      <Link href={'/product/' + p._id} className="mb-2 mt-auto text-center font-semibold underline">View details</Link>
+      <Link href={'/product/' + p._id} className="mb-2 mt-auto rounded-full border border-leaf/25 py-2 text-center font-semibold text-leaf transition hover:border-leaf hover:bg-mint">View details</Link>
       <button className="btn" disabled={!p.stock} onClick={() => addToCart(p._id)}>{p.stock ? 'Add to cart' : 'Out of stock'}</button>
     </motion.article>))}</div>;
 }
