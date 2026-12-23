@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Reveal, Products } from '../components/ui';
+import { Why, Steps, AiCta } from '../components/home';
 
 const slides = [['Your bazaar, at your door', 'Order from local stores and skip the queue.'], ['Fresh picks, fair prices', 'Compare prices and stock before you buy.'], ['Not sure what to cook?', 'The assistant turns a meal idea into a shopping list.']];
 export default function Home() {
@@ -17,8 +18,8 @@ export default function Home() {
     </div></section>
     <Reveal className="wrap pt-20"><h2>Fresh on the shelves</h2><Products /></Reveal>
     <Reveal className="wrap pt-20"><h2>Today’s offers</h2><Products query="offers=1" /><Link href="/shop" className="btn mt-6">Shop now</Link></Reveal>
-    <Reveal className="wrap pt-20"><h2>Why choose GreenBasket</h2><div className="grid gap-x-10 gap-y-6 md:grid-cols-2">{[['Fresh and quality products', 'Listed and stocked by the store that sells them.'], ['Affordable prices', 'Discounts are shown beside the regular price.'], ['Fast home delivery', 'Follow each order from confirmation to your door.'], ['Secure payment', 'Cash on delivery, with prices checked on our server.']].map(([h, p]) => <motion.div key={h} whileHover={{ x: 8 }} className="border-t-2 border-leaf pt-4"><h3 className="text-2xl">{h}</h3><p>{p}</p></motion.div>)}</div></Reveal>
-    <Reveal x={-60} y={0} className="wrap pt-20"><h2>How ordering works</h2><ol className="grid list-decimal gap-6 pl-5 md:grid-cols-3"><li>Pick your groceries and add them to the cart.</li><li>Enter your delivery address and place the order.</li><li>The store confirms, packs and sends it out.</li></ol></Reveal>
-    <Reveal x={60} y={0} className="wrap pt-20"><div className="rounded-[2rem] bg-mint p-8 md:p-12"><h2>Plan the week in one chat</h2><p>Log in, open the assistant and say how many people you’re feeding.</p></div></Reveal>
+    <Why />
+    <Steps />
+    <AiCta />
   </>);
 }
