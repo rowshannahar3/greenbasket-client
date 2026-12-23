@@ -27,7 +27,7 @@ export function addToCart(id) {
   toast.success('Added to cart');
 }
 export function Shell({ children }) {
-  const [user, setUser] = useState(null), [count, setCount] = useState(0), [chat, setChat] = useState(false), [msgs, setMsgs] = useState([]), [busy, setBusy] = useState(false);
+  const [menu, setMenu] = useState(false), [user, setUser] = useState(null), [count, setCount] = useState(0), [chat, setChat] = useState(false), [msgs, setMsgs] = useState([]), [busy, setBusy] = useState(false);
   useEffect(() => {
     api('/auth/me').then(setUser).catch(() => {});
     const sync = () => setCount(Object.values(readCart()).reduce((a, b) => a + b, 0));
@@ -45,10 +45,14 @@ export function Shell({ children }) {
   return (<MotionConfig reducedMotion="user"><Toaster />
     <header className="sticky top-0 z-20 bg-leaf text-cream"><nav className="wrap flex flex-wrap items-center gap-4 py-2">
       <Link href="/" className="mr-auto flex items-center gap-2 font-display text-xl font-extrabold"><span className="size-12 overflow-hidden"><img src="/logo.png" alt="" className="size-full scale-200" /></span>GreenBasket</Link>
+      <button className="rounded-full border border-cream/30 px-3 py-1 md:hidden" aria-expanded={menu} onClick={() => setMenu(!menu)}>{menu ? '✕' : '☰'} Menu</button>
+      <div onClick={() => setMenu(false)} className={`${menu ? 'flex' : 'hidden'} order-last w-full flex-col gap-4 pb-3 md:order-none md:flex md:w-auto md:flex-row md:pb-0`}>
       <Link href="/">Home</Link><Link href="/shop">Shop</Link>
       {user?.role === 'manager' && <Link href="/manager">My products</Link>}
       {user?.role === 'user' && <Link href="/orders">My orders</Link>}
       {user ? <button onClick={async () => { await api('/auth/logout', {}); location.href = '/'; }}>Log out</button> : <><Link href="/auth">Log in</Link><Link href="/auth?new=1">Register</Link></>}
+      {user && <Link href="/dashboard">Dashboard</Link>}
+      </div>
       <Link href="/cart"><motion.span key={count} initial={{ scale: 1.4 }} animate={{ scale: 1 }} className="inline-block rounded-full bg-mango px-3 py-1 text-ink">Cart {count}</motion.span></Link>
     </nav></header>
     <main>{children}</main>
