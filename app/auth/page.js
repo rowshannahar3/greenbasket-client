@@ -2,10 +2,16 @@
 import Link from 'next/link';
 import { Suspense, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
+import { motion } from 'motion/react';
 import toast from 'react-hot-toast';
-import { api, Reveal } from '../../components/ui';
+import { api } from '../../components/ui';
+const rise = (i) => ({ initial: { opacity: 0, y: 18 }, animate: { opacity: 1, y: 0 }, transition: { delay: 0.1 + i * 0.07 } });
+function Field({ i, label, ...props }) {
+  return <motion.label {...rise(i)} className="block text-sm font-semibold">{label}<input className="field mt-1 font-normal outline-none transition focus:border-leaf focus:ring-4 focus:ring-leaf/10" {...props} /></motion.label>;
+}
 function Form() {
-  const params = useSearchParams(), isNew = !!params.get('new'), next = params.get('next'), [busy, setBusy] = useState(false);
+  const params = useSearchParams(), isNew = !!params.get('new'), next = params.get('next');
+  const [busy, setBusy] = useState(false), [show, setShow] = useState(false), [pw, setPw] = useState(''), [role, setRole] = useState('user');
   async function submit(e) {
     e.preventDefault(); setBusy(true);
     try {
@@ -13,15 +19,26 @@ function Form() {
       location.href = isNew ? '/auth' : /^\/(?![\/\\])/.test(next || '') ? next : '/shop';
     } catch (err) { toast.error(err.message); setBusy(false); }
   }
-  return (<Reveal className="wrap max-w-md pt-12"><h2>{isNew ? 'Create your account' : 'Log in'}</h2>
-    <form onSubmit={submit} className="space-y-3">
-      {isNew && <><input name="name" required placeholder="Name" className="field" /><input name="photo" type="url" placeholder="Photo URL" className="field" /></>}
-      <input name="email" type="email" required placeholder="Email" className="field" />
-      <input name="password" type="password" required placeholder="Password" className="field" {...(isNew && { pattern: '(?=.*[a-z])(?=.*[A-Z]).{6,}', title: '6+ characters with upper and lower case' })} />
-      {isNew && <select name="role" className="field"><option value="user">Normal user</option><option value="manager">Store manager</option></select>}
-      <button className="btn w-full" disabled={busy}>{busy ? 'Please wait…' : isNew ? 'Register' : 'Log in'}</button>
-    </form>
-    <Link href={isNew ? '/auth' : '/auth?new=1'} className="mt-4 inline-block underline">{isNew ? 'I already have an account' : 'Create an account'}</Link>
-  </Reveal>);
+  return (<div className="wrap py-10"><motion.div key={String(isNew)} initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} className="grid overflow-hidden rounded-[2.5rem] bg-white shadow-2xl shadow-leaf/15 md:grid-cols-2">
+    <aside className="relative hidden flex-col justify-between overflow-hidden bg-leaf p-12 text-cream md:flex">
+      <motion.div aria-hidden animate={{ scale: [1, 1.25, 1] }} transition={{ duration: 8, repeat: Infinity }} className="absolute -bottom-24 -left-24 size-96 rounded-full bg-mango/25 blur-3xl" />
+      <p className="relative font-display text-5xl font-extrabold leading-tight">{isNew ? 'Good food starts with a full basket.' : 'Welcome back to your bazaar.'}</p>
+      <div className="relative flex justify-around py-12 text-7xl">{['🍅', '🥛', '🍌'].map((v, i) => <motion.span aria-hidden key={v} animate={{ y: [0, -18, 0] }} transition={{ duration: 3, delay: i * 0.5, repeat: Infinity }}>{v}</motion.span>)}</div>
+      <p className="relative opacity-75">Fresh groceries from local stores, delivered to your door.</p>
+    </aside>
+    <div className="p-8 md:p-12"><h2 className="!mb-6">{isNew ? 'Create your account' : 'Log in'}</h2>
+      <form onSubmit={submit} className="space-y-4">
+        {isNew && <><Field i={0} label="Name" name="name" required /><Field i={1} label="Photo URL (optional)" name="photo" type="url" /></>}
+        <Field i={2} label="Email" name="email" type="email" required />
+        <div><Field i={3} label="Password" name="password" type={show ? 'text' : 'password'} required value={pw} onChange={(e) => setPw(e.target.value)} {...(isNew && { pattern: '(?=.*[a-z])(?=.*[A-Z]).{6,}', title: '6+ characters with upper and lower case' })} />
+          <button type="button" className="mt-1 text-sm underline" onClick={() => setShow(!show)}>{show ? 'Hide password' : 'Show password'}</button></div>
+        {isNew && <><div className="flex flex-wrap gap-2 text-xs">{[['6+ characters', pw.length >= 6], ['Uppercase', /[A-Z]/.test(pw)], ['Lowercase', /[a-z]/.test(pw)]].map(([t, ok]) => <motion.span key={t} animate={{ scale: ok ? 1.05 : 1 }} className={`rounded-full px-3 py-1 ${ok ? 'bg-leaf text-cream' : 'bg-cream'}`}>{ok ? '✓ ' : ''}{t}</motion.span>)}</div>
+          <input type="hidden" name="role" value={role} />
+          <div className="grid grid-cols-2 gap-3">{[['user', '🛍️ Shopper'], ['manager', '🏪 Store manager']].map(([v, t]) => <motion.button type="button" key={v} aria-pressed={role === v} whileTap={{ scale: 0.96 }} onClick={() => setRole(v)} className={`rounded-2xl border-2 p-4 font-semibold ${role === v ? 'border-leaf bg-mint' : 'border-leaf/15'}`}>{t}</motion.button>)}</div></>}
+        <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} className="btn w-full" disabled={busy}>{busy ? 'Please wait…' : isNew ? 'Register' : 'Log in'}</motion.button>
+      </form>
+      <Link href={isNew ? '/auth' : '/auth?new=1'} className="mt-5 inline-block underline">{isNew ? 'I already have an account' : 'Create an account'}</Link>
+    </div>
+  </motion.div></div>);
 }
 export default function Auth() { return <Suspense><Form /></Suspense>; }
