@@ -1,6 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import { usePathname } from 'next/navigation';
 import { motion, MotionConfig } from 'motion/react';
 import toast, { Toaster } from 'react-hot-toast';
 import Art from './art';
@@ -29,7 +30,7 @@ export function addToCart(id) {
 export function Shell({ children }) {
   const [menu, setMenu] = useState(false), [user, setUser] = useState(null), [count, setCount] = useState(0), [chat, setChat] = useState(false), [msgs, setMsgs] = useState([]), [busy, setBusy] = useState(false);
   useEffect(() => {
-    api('/auth/me').then(setUser).catch(() => {});
+    api('/auth/me').then(setUser).catch(() => { });
     const sync = () => setCount(Object.values(readCart()).reduce((a, b) => a + b, 0));
     sync(); addEventListener('cart', sync); return () => removeEventListener('cart', sync);
   }, []);
@@ -41,17 +42,33 @@ export function Shell({ children }) {
     try { const { reply } = await api('/ai', { message: text }); setMsgs((m) => [...m, { text: reply }]); }
     catch (err) { toast.error(err.message); }
     setBusy(false);
+    const path = usePathname();
+    const [scrolled, setScrolled] = useState(false);
+    useEffect(() => {
+      const onScroll = () => setScrolled(window.scrollY > 10);
+      onScroll();
+      addEventListener('scroll', onScroll, { passive: true });
+      return () => removeEventListener('scroll', onScroll);
+    }, []);
+    const glass = scrolled
+      ? 'bg-leaf/70 border-white/15 backdrop-blur-xl backdrop-saturate-150 shadow-lg'
+      : path === '/'
+        ? 'bg-leaf/40 border-white/10 backdrop-blur-md'
+        : 'bg-leaf border-transparent';
   }
   return (<MotionConfig reducedMotion="user"><Toaster />
-    <header className="sticky top-0 z-20 bg-leaf text-cream"><nav className="wrap flex flex-wrap items-center gap-4 py-2">
-      <Link href="/" className="mr-auto flex items-center gap-2 font-display text-xl font-extrabold"><span className="size-12 overflow-hidden"><img src="/logo.png" alt="" className="size-full scale-200" /></span>GreenBasket</Link>
+    <header className="sticky top-0 z-20 border-b border-white/15 bg-leaf/70 text-cream backdrop-blur-xl backdrop-saturate-150"><nav className="wrap flex flex-wrap items-center gap-4 py-2">
+      <Link href="/" className="mr-auto flex items-center gap-2 font-display text-xl font-extrabold">
+        <img src="/logo.png" alt="" className="h-12 w-auto object-contain" />
+        GreenBasket
+      </Link>
       <button className="rounded-full border border-cream/30 px-3 py-1 md:hidden" aria-expanded={menu} onClick={() => setMenu(!menu)}>{menu ? '✕' : '☰'} Menu</button>
       <div onClick={() => setMenu(false)} className={`${menu ? 'flex' : 'hidden'} order-last w-full flex-col gap-4 pb-3 md:order-none md:flex md:w-auto md:flex-row md:pb-0`}>
-      <Link href="/">Home</Link><Link href="/shop">Shop</Link>
-      {user?.role === 'manager' && <Link href="/manager">My products</Link>}
-      {user?.role === 'user' && <Link href="/orders">My orders</Link>}
-      {user ? <button onClick={async () => { await api('/auth/logout', {}); location.href = '/'; }}>Log out</button> : <><Link href="/auth">Log in</Link><Link href="/auth?new=1">Register</Link></>}
-      {user && <Link href="/dashboard">Dashboard</Link>}
+        <Link href="/">Home</Link><Link href="/shop">Shop</Link>
+        {user?.role === 'manager' && <Link href="/manager">My products</Link>}
+        {user?.role === 'user' && <Link href="/orders">My orders</Link>}
+        {user ? <button onClick={async () => { await api('/auth/logout', {}); location.href = '/'; }}>Log out</button> : <><Link href="/auth">Log in</Link><Link href="/auth?new=1">Register</Link></>}
+        {user && <Link href="/dashboard">Dashboard</Link>}
       </div>
       <Link href="/cart"><motion.span key={count} initial={{ scale: 1.4 }} animate={{ scale: 1 }} className="inline-block rounded-full bg-mango px-3 py-1 text-ink">Cart {count}</motion.span></Link>
     </nav></header>
@@ -77,7 +94,7 @@ export function Products({ query = '', onData }) {
   const [data, setData] = useState(null), [error, setError] = useState('');
   useEffect(() => { let live = true; setData(null); setError(''); api('/products?' + query).then((d) => { if (live) { setData(d); onData?.(d); } }).catch((e) => live && setError(e.message)); return () => { live = false; }; }, [query]);
   if (error) return <p role="alert">Couldn’t load products: {error}</p>;
-  if (!data) return <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{[1,2,3,4].map((i) => <div key={i} className="h-72 animate-pulse rounded-3xl bg-mint" />)}</div>;
+  if (!data) return <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{[1, 2, 3, 4].map((i) => <div key={i} className="h-72 animate-pulse rounded-3xl bg-mint" />)}</div>;
   if (!data.items.length) return <p>No products found. Try another search or category.</p>;
   return <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{data.items.map((p, i) => (
     <motion.article key={p._id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }} whileHover={{ y: -6 }} className="group flex flex-col rounded-3xl bg-white p-4 shadow-sm ring-1 ring-leaf/5 transition-shadow hover:shadow-2xl hover:shadow-leaf/15">
