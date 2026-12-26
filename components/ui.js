@@ -33,6 +33,21 @@ export function addToCart(id) {
   toast.success('Added to cart');
 }
 
+function CartButton({ count }) {
+  return (
+    <Link href="/cart" aria-label={`Cart, ${count} items`} className="relative grid size-10 place-items-center rounded-full hover:bg-white/10">
+      <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <circle cx="9" cy="20" r="1.5" />
+        <circle cx="18" cy="20" r="1.5" />
+        <path d="M2 3h3l2.7 12.4h11.1L21 7H6" />
+      </svg>
+      {count > 0 && (
+        <motion.span key={count} initial={{ scale: 1.6 }} animate={{ scale: 1 }} className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-mango px-1 text-xs font-bold text-ink">{count}</motion.span>
+      )}
+    </Link>
+  );
+}
+
 export function Shell({ children }) {
   const [menu, setMenu] = useState(false);
   const [user, setUser] = useState(null);
@@ -76,9 +91,7 @@ export function Shell({ children }) {
             {!user && <Link href="/auth?new=1">Register</Link>}
           </div>
 
-          <Link href="/cart">
-            <motion.span key={count} initial={{ scale: 1.4 }} animate={{ scale: 1 }} className="inline-block rounded-full bg-mango px-4 py-1.5 text-ink">Cart {count}</motion.span>
-          </Link>
+          <CartButton count={count} />
           {user && <ProfileMenu user={user} />}
           <button aria-label="Menu" aria-expanded={menu} className="rounded-full border border-cream/30 px-3 py-1 md:hidden" onClick={() => setMenu(!menu)}>{menu ? '✕' : '☰'}</button>
         </nav>
@@ -93,7 +106,12 @@ export function Shell({ children }) {
             <p className="mt-3 max-w-sm opacity-70">Fresh groceries from local stores, delivered to your door.</p>
             <p className="mt-3 text-xs opacity-60">Student demo project. Store names are examples and do not imply any affiliation.</p>
           </div>
-          <div className="flex flex-col gap-2"><b className="text-mango">Explore</b><Link href="/">Home</Link><Link href="/shop">Shop</Link><Link href="/cart">Cart</Link></div>
+          <div className="flex flex-col gap-2">
+            <b className="text-mango">Explore</b>
+            <Link href="/">Home</Link>
+            <Link href="/shop">Shop</Link>
+            <Link href="/cart">Cart</Link>
+          </div>
           <div className="flex flex-col gap-2">
             <b className="text-mango">Account</b>
             {!user && <Link href="/auth">Log in</Link>}
