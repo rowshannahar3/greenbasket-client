@@ -17,9 +17,14 @@ export default function Cart() {
   async function order(e) {
     e.preventDefault(); setBusy(true);
     try {
-      await api('/orders', { items: items.map((i) => ({ id: i._id, qty: i.qty })), address: Object.fromEntries(new FormData(e.target)) });
+      const { method, ...address } = Object.fromEntries(new FormData(e.target));
+      const { ids } = await api('/orders', { items: items.map((i) => ({ id: i._id, qty: i.qty })), address });
+      if (method === 'online') {
+        try { location.href = (await api('/payment/init', { orderIds: ids })).url; return; }
+        catch (err) { alert(err.message + '. Your order is saved as unpaid; you can cancel it in My orders.'); }
+      }
       items.forEach((i) => setQty(i._id, 0));
-      location.href = '/orders';
+      location.href = '/dashboard?tab=orders';
     } catch (err) { toast.error(err.message); setBusy(false); }
   }
   if (error) return <p role="alert" className="wrap pt-10">{error}</p>;
@@ -40,7 +45,8 @@ export default function Cart() {
       <input name="name" required placeholder="Your name" className="field" />
       <input name="phone" required type="tel" pattern="01[0-9]{9}" title="11-digit number starting with 01" placeholder="Contact number" className="field" />
       <textarea name="line" required placeholder="Delivery address" className="field" />
-      <button className="btn w-full" disabled={busy}>{busy ? 'Placing order…' : 'Place order (cash on delivery)'}</button>
+      <select name="method" aria-label="Payment method" className="field"><option value="online">Pay online (SSLCommerz)</option><option value="cod">Cash on delivery</option></select>
+      <button className="btn w-full" disabled={busy}>{busy ? 'Please wait…' : 'Proceed to checkout'}</button>
     </form>
   </Reveal>);
 }
