@@ -5,11 +5,12 @@ import { usePathname } from 'next/navigation';
 import { motion, MotionConfig } from 'motion/react';
 import toast, { Toaster } from 'react-hot-toast';
 import Art from './art';
+import Assistant from './assistant';
 
 export async function api(path, body, method = body ? 'POST' : 'GET') {
   const r = await fetch('/api' + path, { method, headers: { 'Content-Type': 'application/json' }, body: body && JSON.stringify(body) });
   const data = await r.json().catch(() => ({}));
-  if (!r.ok) throw Object.assign(new Error(data.message || 'Request failed'), { status: r.status });
+  if (!r.ok) throw Object.assign(new Error(data.message || `Request failed (${r.status})`), { status: r.status });
   return data;
 }
 export const Reveal = ({ children, className, x = 0, y = 32 }) => (
@@ -28,13 +29,12 @@ export function addToCart(id) {
   toast.success('Added to cart');
 }
 export function Shell({ children }) {
-  const [menu, setMenu] = useState(false), [user, setUser] = useState(null), [count, setCount] = useState(0), [chat, setChat] = useState(false), [msgs, setMsgs] = useState([]), [busy, setBusy] = useState(false);
+  const [menu, setMenu] = useState(false), [user, setUser] = useState(null), [count, setCount] = useState(0);
   useEffect(() => {
     api('/auth/me').then(setUser).catch(() => { });
     const sync = () => setCount(Object.values(readCart()).reduce((a, b) => a + b, 0));
     sync(); addEventListener('cart', sync); return () => removeEventListener('cart', sync);
   }, []);
-  useEffect(() => { const open = () => setChat(true); addEventListener('open-chat', open); return () => removeEventListener('open-chat', open); }, []);
   async function ask(e) {
     e.preventDefault();
     const text = e.target.q.value.trim(); if (!text) return;
@@ -81,13 +81,7 @@ export function Shell({ children }) {
       </div>
       <p aria-hidden className="wrap mt-12 select-none border-t border-cream/15 pt-6 font-display text-[13vw] font-extrabold leading-none text-cream/10 md:text-9xl">GreenBasket</p>
     </motion.footer>
-    <div className="fixed bottom-4 right-4 z-30 text-right">
-      {chat && <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-2 w-80 max-w-[90vw] rounded-2xl border border-leaf/20 bg-white p-3 text-left shadow-xl">
-        <div className="h-64 space-y-2 overflow-y-auto">{!msgs.length && <p>Log in, then ask for a weekly list or what to cook tonight.</p>}{msgs.map((m, i) => <p key={i} className={`whitespace-pre-wrap rounded-xl p-2 ${m.me ? 'bg-mint' : 'bg-cream'}`}>{m.text}</p>)}{busy && <p className="animate-pulse">Thinking…</p>}</div>
-        <form onSubmit={ask} className="mt-2 flex gap-2"><input name="q" className="field" aria-label="Your question" /><button className="btn" disabled={busy}>Ask</button></form>
-      </motion.div>}
-      <button className="btn shadow-lg" onClick={() => setChat(!chat)}>{chat ? 'Close' : 'Ask the assistant'}</button>
-    </div>
+    <Assistant />
   </MotionConfig>);
 }
 export function Products({ query = '', onData }) {

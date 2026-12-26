@@ -25,7 +25,7 @@ export function AiCta() {
   return (<section className="wrap pt-28"><div className="relative grid gap-10 overflow-hidden rounded-[2.5rem] bg-leaf p-8 text-cream md:grid-cols-2 md:p-14">
     <motion.div aria-hidden animate={{ x: [0, 40, 0], y: [0, 30, 0] }} transition={{ duration: 10, repeat: Infinity }} className="absolute -right-20 -top-20 size-80 rounded-full bg-mango/30 blur-3xl" />
     <div className="relative self-center"><h2 className="!text-cream">Plan the week in one chat</h2><p className="mb-8 text-lg opacity-80">Say how many people you’re feeding and get a shopping list from what’s in stock.</p>
-      <button className="btn" onClick={() => dispatchEvent(new Event('open-chat'))}>Try the assistant</button></div>
+      <button className="btn" onClick={() => dispatchEvent(new Event('open-chat'))}>Chat with Tori</button></div>
     <Stagger className="relative space-y-3">{['What can I cook tonight for four?', 'Lentils, rice and a tomato salad would work well.', 'Great. What should I buy?'].map((t, i) => (
       <motion.p key={t} variants={item} className={`w-fit max-w-[85%] rounded-3xl px-5 py-3 ${i % 2 ? 'ml-auto bg-mango text-ink' : 'bg-white/10 backdrop-blur'}`}>{t}</motion.p>))}<p className="text-sm opacity-60">Example conversation</p></Stagger>
   </div></section>);
