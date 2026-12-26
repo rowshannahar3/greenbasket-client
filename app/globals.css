@@ -1,6 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Figtree:wght@400;600&display=swap');
 @import "tailwindcss";
-@theme { --color-leaf:#114e32; --color-cream:#f9f5ee; --color-ink:#14261c; --color-mango:#f4a62a; --color-mint:#dcebd9; --font-display:'Bricolage Grotesque',sans-serif; --font-sans:'Figtree',sans-serif; }
+@theme { --color-leaf:#0a2a1c; --color-cream:#f9f5ee; --color-ink:#14261c; --color-mango:#f4a62a; --color-mint:#dcebd9; --font-display:'Bricolage Grotesque',sans-serif; --font-sans:'Figtree',sans-serif; }
 body { @apply bg-cream text-ink font-sans; }
 h1,h2,h3 { @apply font-display text-leaf; }
 h2 { @apply text-3xl md:text-4xl font-extrabold mb-8; }
