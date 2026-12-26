@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { motion, MotionConfig } from 'motion/react';
 import toast, { Toaster } from 'react-hot-toast';
 import Art from './art';
+import ProfileMenu from './profile-menu';
 import Assistant from './assistant';
 
 export async function api(path, body, method = body ? 'POST' : 'GET') {
@@ -67,7 +68,7 @@ export function Shell({ children }) {
         <Link href="/">Home</Link><Link href="/shop">Shop</Link>
         {user?.role === 'manager' && <Link href="/manager">My products</Link>}
         {user?.role === 'user' && <Link href="/orders">My orders</Link>}
-        {user ? <button onClick={async () => { await api('/auth/logout', {}); location.href = '/'; }}>Log out</button> : <><Link href="/auth">Log in</Link><Link href="/auth?new=1">Register</Link></>}
+        {user ? <ProfileMenu user={user} /> : <><Link href="/auth">Log in</Link><Link href="/auth?new=1">Register</Link></>}
         {user && <Link href="/dashboard">Dashboard</Link>}
       </div>
       <Link href="/cart"><motion.span key={count} initial={{ scale: 1.4 }} animate={{ scale: 1 }} className="inline-block rounded-full bg-mango px-3 py-1 text-ink">Cart {count}</motion.span></Link>
