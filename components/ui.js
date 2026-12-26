@@ -60,7 +60,7 @@ export function Shell({ children }) {
     <header className="sticky top-0 z-20 border-b border-white/15 bg-leaf/70 text-cream backdrop-blur-xl backdrop-saturate-150"><nav className="wrap flex flex-wrap items-center gap-4 py-2">
       <Link href="/" className="mr-auto flex items-center gap-2 font-display text-xl font-extrabold">
         <img src="/logo.png" alt="" className="h-12 w-auto object-contain" />
-        GreenBasket
+        <span>Green<span className="text-mango">Basket</span></span>
       </Link>
       <button className="rounded-full border border-cream/30 px-3 py-1 md:hidden" aria-expanded={menu} onClick={() => setMenu(!menu)}>{menu ? '✕' : '☰'} Menu</button>
       <div onClick={() => setMenu(false)} className={`${menu ? 'flex' : 'hidden'} order-last w-full flex-col gap-4 pb-3 md:order-none md:flex md:w-auto md:flex-row md:pb-0`}>
@@ -75,7 +75,7 @@ export function Shell({ children }) {
     <main>{children}</main>
     <motion.footer initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="mt-28 rounded-t-[3rem] bg-leaf pb-28 pt-16 text-cream">
       <div className="wrap grid gap-10 md:grid-cols-[2fr_1fr_1fr]">
-        <div><p className="font-display text-3xl font-extrabold">GreenBasket</p><p className="mt-3 max-w-sm opacity-70">Fresh groceries from local stores, delivered to your door.</p><p className="mt-3 text-xs opacity-60">Student demo project. Store names are examples and do not imply any affiliation.</p></div>
+        <div><p className="font-display text-3xl font-extrabold">Green<span className="text-mango">Basket</span></p><p className="mt-3 max-w-sm opacity-70">Fresh groceries from local stores, delivered to your door.</p><p className="mt-3 text-xs opacity-60">Student demo project. Store names are examples and do not imply any affiliation.</p></div>
         <div className="flex flex-col gap-2"><b className="text-mango">Explore</b><Link href="/">Home</Link><Link href="/shop">Shop</Link><Link href="/cart">Cart</Link></div>
         <div className="flex flex-col gap-2"><b className="text-mango">Account</b><Link href="/auth">Log in</Link><Link href="/auth?new=1">Register</Link><Link href="/orders">My orders</Link></div>
       </div>
