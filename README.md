@@ -1,13 +1,44 @@
-# GreenBasket client
-Purpose: smart grocery marketplace storefront. Live URL: add after deployment.
-Features: animated home, shop with search/filter/sort/pagination, register/login, cart count, AI assistant.
-Packages: next, react, motion, react-hot-toast, tailwindcss.
+# 🛒 GreenBasket — Client
 
-## Run
-Start the server first, then `cp .env.example .env.local && npm install && npm run dev`.
+A smart, AI-assisted grocery marketplace where shoppers order from local stores, managers run their inventory and admins oversee the platform.
 
-## Deploy (Vercel)
-Import the repo, set `API_URL` to the Render URL (no trailing slash), deploy. /api is proxied, so there is no CORS setup and the login cookie is first-party.
+**Live site:** https://greenbasket-ashy.vercel.app
 
-## Still to build
-Product details, cart, checkout, SSLCommerz/Stripe, three dashboards with charts, profile, Google login, forgot password, image upload, category/store admin, loading/404/error pages, mobile menu.
+## Purpose
+GreenBasket makes everyday grocery shopping quicker: compare prices and stock, pay online or on delivery, and get meal and shopping-list help from an AI assistant.
+
+## Key Features
+- Animated home page with hero slider, featured products, offers and category tabs
+- Shop with search, category filter, price sorting and pagination
+- Product details, cart and checkout with delivery address
+- SSLCommerz (sandbox) and cash-on-delivery payments
+- Email/password and Google sign-in, plus password reset
+- Role-based dashboards for Admin, Store Manager and Customer
+- Product and profile image uploads through Cloudinary
+- **Tori**, a Gemini-powered grocery assistant
+- Responsive layout with loading, error and 404 pages
+
+## NPM Packages
+| Package | Use |
+|---|---|
+| `next` | React framework and API proxy |
+| `react`, `react-dom` | User interface |
+| `motion` | Animations (Framer Motion) |
+| `react-hot-toast` | Notifications |
+| `tailwindcss`, `@tailwindcss/postcss` | Styling |
+
+## Run Locally
+```bash
+npm install
+cp .env.example .env.local
+npm run dev
+```
+Start the [server](#) first.
+
+| Variable | Description |
+|---|---|
+| `API_URL` | Server address, e.g. `http://localhost:5000` |
+| `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | Google OAuth client ID |
+
+## Deployment
+Hosted on Vercel. Add both variables in the project settings.
