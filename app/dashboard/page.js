@@ -9,8 +9,8 @@ function Dashboard() {
   const wanted = useSearchParams().get('tab'), [data, setData] = useState(null), [error, setError] = useState('');
   async function reload() {
     const user = await api('/auth/me');
-    const [stats, orders, managers, products] = await Promise.all([api('/stats'), api('/orders'), user.role === 'admin' ? api('/managers') : [], user.role === 'manager' ? api('/my-products') : []]);
-    setData({ user, stats, orders, managers, products });
+    const [stats, orders, managers, products, store] = await Promise.all([api('/stats'), api('/orders'), user.role === 'admin' ? api('/managers') : [], user.role === 'manager' ? api('/my-products') : [], user.role === 'manager' ? api('/my-store') : null]);
+    setData({ user, stats, orders, managers, products, store });
   }
   useEffect(() => { reload().catch((e) => e.status === 401 ? toLogin() : setError(e.message)); }, []);
   const nav = data && NAV[data.user.role], current = nav && (nav.find(([id]) => id === wanted) || nav[0]);

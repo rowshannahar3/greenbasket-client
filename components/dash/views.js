@@ -32,7 +32,8 @@ function Orders({ user, orders, save }) {
     manager && !['Delivered', 'Cancelled'].includes(o.status) ? <select key="s" aria-label="Order status" className="rounded-lg border border-leaf/20 p-2" value={o.status} onChange={(e) => save('/orders/' + o._id, { status: e.target.value })}>{STATUSES.map((s) => <option key={s}>{s}</option>)}</select>
       : <span key="s" className="flex gap-2"><Badge s={o.status} />{user.role === 'user' && o.status === 'Pending' && <button className="text-xs font-semibold text-red-700" onClick={() => save('/orders/' + o._id, {})}>Cancel</button>}</span>])} />;
 }
-function ProductForm({ product, done }) {
+const CATEGORIES = ['Vegetables', 'Fruits', 'Staples', 'Dairy & eggs', 'Fish & meat', 'Beverages', 'Snacks', 'Household'];
+function ProductForm({ product, done, store }) {
   const [busy, setBusy] = useState(false);
   async function submit(e) {
     e.preventDefault();
@@ -46,7 +47,9 @@ function ProductForm({ product, done }) {
     setBusy(false);
   }
   return (<form onSubmit={submit} className={`${card} grid max-w-3xl gap-4 md:grid-cols-2`}>
-    {[['name', 'Product name'], ['category', 'Category'], ['unit', 'Unit, e.g. 1 kg'], ['price', 'Price (৳)', 1], ['discountPrice', 'Discount price', 0], ['stock', 'Stock', 0]].map(([k, l, min]) => <label key={k} className="text-sm font-semibold">{l}<input name={k} defaultValue={product?.[k]} required={k !== 'discountPrice'} type={min === undefined ? 'text' : 'number'} min={min} className="field mt-1 font-normal" /></label>)}
+    {[['name', 'Product name'], ['unit', 'Unit, e.g. 1 kg'], ['price', 'Price (৳)', 1], ['discountPrice', 'Discount price', 0], ['stock', 'Stock', 0]].map(([k, l, min]) => <label key={k} className="text-sm font-semibold">{l}<input name={k} defaultValue={product?.[k]} required={k !== 'discountPrice'} type={min === undefined ? 'text' : 'number'} min={min} className="field mt-1 font-normal" /></label>)}
+    <label className="text-sm font-semibold">Category<select name="category" required defaultValue={product?.category || ''} className="field mt-1 font-normal"><option value="" disabled>Select a category</option>{[...new Set([...CATEGORIES, product?.category].filter(Boolean))].map((c) => <option key={c}>{c}</option>)}</select></label>
+    {store && <label className="text-sm font-semibold">Store name<input readOnly value={store} className="field mt-1 bg-cream font-normal" /></label>}
     <label className="text-sm font-semibold md:col-span-2">Description<textarea name="description" defaultValue={product?.description} className="field mt-1 font-normal" /></label>
     <ImageUpload type="product" name="image" label="Upload product image" onBusy={setBusy} /><button className="btn" disabled={busy}>{busy ? 'Please wait…' : product ? 'Save changes' : 'Add product'}</button>
   </form>);
@@ -72,7 +75,7 @@ function Profile({ user, save }) {
   </form>);
 }
 export default function View({ tab, ...p }) {
-  if (tab === 'add') return <><ProductForm key={p.products.length} done={p.reload} /><p className="mt-3 text-sm opacity-60">Products are added to your assigned store.</p></>;
+  if (tab === 'add') return <><ProductForm key={p.products.length} done={p.reload} store={p.store?.name} /><p className="mt-3 text-sm opacity-60">Products are added to your assigned store.</p></>;
   const C = { overview: Overview, orders: Orders, store: Store, transactions: Transactions, managers: Managers, profile: Profile }[tab];
   return <>{p.user.role === 'user' && tab === 'overview' && <Link href="/cart" className="btn mb-5">Go to my cart</Link>}<C {...p} /></>;
 }
